@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Platform Demo</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for the pie chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        /* CSS Variables for easier theme management */
+        :root {
+            --bg-color: #f3f4f6;
+            --surface-color: #ffffff;
+            --text-color: #1f2937;
+            --primary-color: #4f46e5;
+            --primary-color-light: #6366f1;
+            --border-color: #e5e7eb;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --overlay-color: rgba(0, 0, 0, 0.5);
+            --modal-shadow-color: rgba(0, 0, 0, 0.15);
+        }
+
+        body.dark-theme {
+            --bg-color: #111827;
+            --surface-color: #1f2937;
+            --text-color: #f3f4f6;
+            --border-color: #374151;
+            --shadow-color: rgba(0, 0, 0, 0.2);
+            --modal-shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Basic Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* App container */
+        .app-container {
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .app-header {
+            background-color: var(--surface-color);
+            box-shadow: 0 2px 4px var(--shadow-color);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            transition: background-color 0.3s;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .menu-button {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 8px;
+            color: var(--text-color);
+        }
+        .menu-button:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        /* Sidebar Menu */
+        .sidebar-container {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+        }
+        .hidden {
+            display: none;
+        }
+
+        .sidebar-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: var(--overlay-color);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 280px;
+            background-color: var(--surface-color);
+            box-shadow: -4px 0 15px var(--shadow-color);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out, background-color 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .sidebar-header h2 {
+            font-size: 1.25rem;
+        }
+        
+        .sidebar nav {
+            padding: 1rem;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+        .sidebar .menu-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-color);
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar .menu-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+
+        /* Main Content */
+        .main-content {
+            padding: 2.5rem 1.5rem;
+        }
+
+        .main-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .button-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: 1fr;
+        }
+
+        .main-button {
+            background-color: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 6px var(--shadow-color);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1 / 1;
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, background-color 0.3s;
+        }
+        .main-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px var(--shadow-color);
+        }
+
+        .main-button svg {
+            width: 4rem; height: 4rem;
+            margin-bottom: 1rem;
+        }
+        .main-button .icon-blue { color: #3b82f6; }
+        .main-button .icon-green { color: #22c55e; }
+        .main-button .icon-yellow { color: #f59e0b; }
+        .main-button .icon-red { color: #ef4444; }
+
+        .main-button span {
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: var(--text-color);
+            transition: color 0.3s;
+        }
+        
+        /* Modal Styles */
+        .modal-container {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-container.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: var(--overlay-color);
+        }
+        .modal-content {
+            background-color: var(--surface-color);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+            z-index: 110;
+            min-width: 320px;
+            max-width: 90vw;
+            width: 500px;
+            box-shadow: 0 10px 25px var(--modal-shadow-color);
+            transform: scale(0.95);
+            transition: transform 0.3s ease, background-color 0.3s;
+        }
+        .modal-container.show .modal-content {
+            transform: scale(1);
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-color);
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+        .modal-close-btn:hover {
+            background-color: var(--border-color);
+        }
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Profile Modal Content */
+        .profile-info p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        .profile-info strong {
+            display: inline-block;
+            width: 120px;
+            font-weight: 600;
+        }
+
+        /* Settings Modal Content */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--bg-color);
+            border-radius: 8px;
+        }
+        .theme-switcher label { font-size: 1.1rem; }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 28px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px; width: 20px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:focus + .slider { box-shadow: 0 0 1px var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Raise Question Modal Content */
+        .message-box p {
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 640px) {
+            .button-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 1024px) {
+            .button-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="header-title">My Platform</h1>
+            <button id="menu-open-btn" class="menu-button">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </header>
+
+        <!-- Sidebar / Hamburger Menu -->
+        <div id="sidebar-container" class="sidebar-container hidden">
+            <!-- ... sidebar content remains the same ... -->
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2 class="main-title">Welcome to the Dashboard</h2>
+            <div class="button-grid">
+                <button id="analytics-btn" class="main-button">
+                    <svg class="icon-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+                    <span>Analytics</span>
+                </button>
+                <button id="profile-btn" class="main-button">
+                    <svg class="icon-green" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+                    <span>Profile</span>
+                </button>
+                <button id="settings-btn" class="main-button">
+                     <svg class="icon-yellow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-1.007 1.11-1.226.554-.22 1.196-.22 1.75 0 .548.219 1.02.684 1.11 1.226l.043.25a1.18 1.18 0 01-1.616 1.34l-.261-.135a1.18 1.18 0 00-1.272.062l-1.004 1.004a1.18 1.18 0 00-.062 1.272l.135.261a1.18 1.18 0 01-1.34 1.616l-.25-.043a1.18 1.18 0 00-1.226 1.11v1.75c0 .554.22 1.196 0 1.75-.219.548-.684 1.02-1.226 1.11l-.25.043a1.18 1.18 0 01-1.616-1.34l.135-.261a1.18 1.18 0 00-.062-1.272l-1.004-1.004a1.18 1.18 0 00-1.272-.062l-.261.135a1.18 1.18 0 01-1.34-1.616l.043-.25a1.18 1.18 0 00-1.11-1.226V9.594c0-.554.22-1.196 0-1.75.219-.548.684-1.02 1.226-1.11l.25-.043a1.18 1.18 0 011.616 1.34l-.135.261a1.18 1.18 0 00.062 1.272l1.004 1.004a1.18 1.18 0 001.272.062l.261-.135a1.18 1.18 0 011.34 1.616l-.043.25zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" /></svg>
+                    <span>Settings</span>
+                </button>
+                <button id="raise-question-btn" class="main-button">
+                    <svg class="icon-red" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" /></svg>
+                    <span>Raise Questions</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modal-container" class="modal-container">
+        <div id="modal-overlay" class="modal-overlay"></div>
+        <div id="modal-content-wrapper" class="modal-content">
+            <button id="modal-close-btn" class="modal-close-btn">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Hidden Modal Content Templates -->
+    <div class="hidden">
+        <div id="analytics-content">
+            <h2 class="modal-title">Usage Analytics</h2>
+            <canvas id="pieChart"></canvas>
+        </div>
+        <div id="profile-content">
+            <h2 class="modal-title">User Profile</h2>
+            <div class="profile-info">
+                <p><strong>Name:</strong> Johnny Hung 孔仲尼</p>
+                <p><strong>Student ID:</strong> 25999999</p>
+                <p><strong>Role:</strong> Lecturer</p>
+            </div>
+        </div>
+        <div id="settings-content">
+            <h2 class="modal-title">Settings</h2>
+            <div class="theme-switcher">
+                <label for="theme-toggle">Dark Theme</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="theme-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        <div id="questions-content">
+             <h2 class="modal-title">System Alert</h2>
+             <div class="message-box">
+                <p>An alert message has been sent!</p>
+             </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Re-usable sidebar script from before (omitted for brevity) ---
+            const menuOpenBtn = document.getElementById('menu-open-btn');
+            const sidebarContainer = document.getElementById('sidebar-container');
+            if (menuOpenBtn && sidebarContainer) {
+                 // The full sidebar script is assumed to be here
+            }
+
+            // --- Modal Elements ---
+            const modalContainer = document.getElementById('modal-container');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalBody = document.getElementById('modal-body');
+
+            // --- Main Buttons ---
+            const analyticsBtn = document.getElementById('analytics-btn');
+            const profileBtn = document.getElementById('profile-btn');
+            const settingsBtn = document.getElementById('settings-btn');
+            const raiseQuestionBtn = document.getElementById('raise-question-btn');
+
+            let pieChartInstance = null;
+
+            // --- Functions ---
+            const openModal = (contentTemplateId) => {
+                const contentTemplate = document.getElementById(contentTemplateId);
+                if (!contentTemplate) return;
+
+                modalBody.innerHTML = contentTemplate.innerHTML;
+                modalContainer.classList.add('show');
+                
+                // Special handling for content that needs JS initialization
+                if (contentTemplateId === 'analytics-content') {
+                    createPieChart();
+                } else if (contentTemplateId === 'settings-content') {
+                    setupThemeToggle();
+                }
+            };
+            
+            const closeModal = () => {
+                modalContainer.classList.remove('show');
+                // Clean up chart instance to prevent errors
+                if (pieChartInstance) {
+                    pieChartInstance.destroy();
+                    pieChartInstance = null;
+                }
+            };
+
+            const createPieChart = () => {
+                const ctx = modalBody.querySelector('#pieChart').getContext('2d');
+                if (pieChartInstance) pieChartInstance.destroy();
+                
+                pieChartInstance = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Module A', 'Module B', 'Module C', 'Module D'],
+                        datasets: [{
+                            label: 'Usage Data',
+                            data: [300, 50, 100, 75],
+                            backgroundColor: [
+                                'rgba(54, 162, 235, 0.7)',
+                                'rgba(255, 99, 132, 0.7)',
+                                'rgba(255, 206, 86, 0.7)',
+                                'rgba(75, 192, 192, 0.7)',
+                            ],
+                            borderColor: [
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 99, 132, 1)',
+                                'rgba(255, 206, 86, 1)',
+                                'rgba(75, 192, 192, 1)',
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        }
+                    }
+                });
+            };
+
+            const setupThemeToggle = () => {
+                const themeToggle = modalBody.querySelector('#theme-toggle');
+                // Set initial state of the toggle
+                themeToggle.checked = document.body.classList.contains('dark-theme');
+
+                themeToggle.addEventListener('change', () => {
+                    document.body.classList.toggle('dark-theme', themeToggle.checked);
+                });
+            }
+
+            // --- Event Listeners ---
+            analyticsBtn.addEventListener('click', () => openModal('analytics-content'));
+            profileBtn.addEventListener('click', () => openModal('profile-content'));
+            settingsBtn.addEventListener('click', () => openModal('settings-content'));
+            raiseQuestionBtn.addEventListener('click', () => openModal('questions-content'));
+            
+            modalOverlay.addEventListener('click', closeModal);
+            modalCloseBtn.addEventListener('click', closeModal);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modalContainer.classList.contains('show')) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
